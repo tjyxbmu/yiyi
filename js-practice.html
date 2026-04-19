@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JavaScript 基础知识练习</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; background: #0f0c29; color: #e0e0e0; min-height: 100vh; }
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { text-align: center; font-size: 2.2em; margin: 30px 0 10px; background: linear-gradient(90deg, #f7971e, #ffd200); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .subtitle { text-align: center; color: #999; margin-bottom: 30px; font-size: 0.95em; }
+  .scoreboard { display: flex; justify-content: center; gap: 30px; margin-bottom: 30px; }
+  .score-card { background: #1a1a3e; border-radius: 12px; padding: 15px 30px; text-align: center; border: 1px solid #2a2a5e; }
+  .score-card .label { font-size: 0.8em; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .score-card .value { font-size: 2em; font-weight: bold; color: #ffd200; margin-top: 4px; }
+  .progress-bar { width: 100%; height: 6px; background: #1a1a3e; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #f7971e, #ffd200); border-radius: 3px; transition: width 0.5s ease; }
+  .category-tabs { display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
+  .tab { padding: 10px 22px; border-radius: 25px; border: 1px solid #2a2a5e; background: #1a1a3e; color: #aaa; cursor: pointer; font-size: 0.95em; transition: all 0.3s; }
+  .tab:hover { border-color: #f7971e; color: #ffd200; }
+  .tab.active { background: linear-gradient(135deg, #f7971e, #ffd200); color: #000; border-color: transparent; font-weight: bold; }
+  .challenge { background: #1a1a3e; border-radius: 16px; padding: 28px; margin-bottom: 20px; border: 1px solid #2a2a5e; transition: all 0.3s; }
+  .challenge.completed { border-color: #4caf50; opacity: 0.7; }
+  .challenge-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .challenge-title { font-size: 1.15em; font-weight: bold; color: #ffd200; }
+  .difficulty { font-size: 0.75em; padding: 4px 10px; border-radius: 12px; }
+  .diff-easy { background: #1b5e20; color: #69f0ae; }
+  .diff-medium { background: #e65100; color: #ffab40; }
+  .diff-hard { background: #b71c1c; color: #ff5252; }
+  .challenge-desc { color: #bbb; line-height: 1.7; margin-bottom: 16px; font-size: 0.95em; }
+  .challenge-desc code { background: #0d0d2b; padding: 2px 7px; border-radius: 4px; color: #ff9800; font-size: 0.9em; }
+  .hint-btn { background: none; border: 1px solid #555; color: #888; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8em; margin-bottom: 12px; transition: all 0.3s; }
+  .hint-btn:hover { border-color: #f7971e; color: #ffd200; }
+  .hint-text { display: none; color: #aaa; font-size: 0.85em; margin-bottom: 12px; padding: 10px; background: #0d0d2b; border-radius: 8px; border-left: 3px solid #f7971e; }
+  .hint-text.show { display: block; }
+  .code-area { width: 100%; min-height: 100px; background: #0d0d2b; border: 1px solid #2a2a5e; border-radius: 10px; padding: 15px; color: #4fc3f7; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.95em; resize: vertical; outline: none; line-height: 1.6; }
+  .code-area:focus { border-color: #f7971e; }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95em; font-weight: bold; transition: all 0.3s; }
+  .btn-run { background: linear-gradient(135deg, #4fc3f7, #0288d1); color: #fff; }
+  .btn-run:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(79, 195, 247, 0.4); }
+  .btn-check { background: linear-gradient(135deg, #f7971e, #ffd200); color: #000; }
+  .btn-check:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(247, 151, 30, 0.4); }
+  .btn-reset { background: #2a2a5e; color: #aaa; }
+  .btn-reset:hover { background: #3a3a6e; color: #ddd; }
+  .output { margin-top: 14px; padding: 14px; background: #0d0d2b; border-radius: 10px; font-family: 'Consolas', monospace; font-size: 0.9em; display: none; border: 1px solid #2a2a5e; }
+  .output.show { display: block; }
+  .output-label { color: #4fc3f7; font-weight: bold; margin-bottom: 6px; }
+  .output-content { color: #69f0ae; white-space: pre-wrap; }
+  .result { margin-top: 14px; padding: 14px; border-radius: 10px; display: none; font-size: 0.95em; }
+  .result.show { display: block; }
+  .result.success { background: #1b5e20; color: #69f0ae; border: 1px solid #2e7d32; }
+  .result.fail { background: #4a1010; color: #ff5252; border: 1px solid #7f1d1d; }
+  .result-icon { font-size: 1.3em; margin-right: 8px; }
+  .nav-row { display: flex; justify-content: space-between; margin-top: 20px; }
+  .btn-nav { padding: 10px 20px; border-radius: 8px; border: 1px solid #2a2a5e; background: #1a1a3e; color: #aaa; cursor: pointer; transition: all 0.3s; }
+  .btn-nav:hover { border-color: #f7971e; color: #ffd200; }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  .welcome { text-align: center; padding: 40px 20px; }
+  .welcome h2 { font-size: 1.5em; color: #ffd200; margin-bottom: 15px; }
+  .welcome p { color: #999; line-height: 1.8; max-width: 600px; margin: 0 auto 20px; }
+  .topic-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 20px; }
+  .topic-item { background: #1a1a3e; border: 1px solid #2a2a5e; border-radius: 10px; padding: 18px 12px; text-align: center; cursor: pointer; transition: all 0.3s; }
+  .topic-item:hover { border-color: #f7971e; transform: translateY(-2px); }
+  .topic-icon { font-size: 2em; margin-bottom: 8px; }
+  .topic-name { font-size: 0.9em; color: #ddd; }
+  .topic-count { font-size: 0.75em; color: #888; margin-top: 4px; }
+  @media (max-width: 600px) {
+    .container { padding: 12px; }
+    h1 { font-size: 1.6em; }
+    .challenge { padding: 18px; }
+    .scoreboard { gap: 12px; }
+    .score-card { padding: 10px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>JavaScript 基础练习场</h1>
+  <p class="subtitle">通过互动挑战掌握 JS 核心知识</p>
+
+  <div class="scoreboard">
+    <div class="score-card">
+      <div class="label">已完成</div>
+      <div class="value" id="completedCount">0</div>
+    </div>
+    <div class="score-card">
+      <div class="label">总题数</div>
+      <div class="value" id="totalCount">0</div>
+    </div>
+    <div class="score-card">
+      <div class="label">得分</div>
+      <div class="value" id="scoreValue">0</div>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="category-tabs" id="categoryTabs"></div>
+
+  <div id="challengeArea"></div>
+
+  <div class="nav-row" id="navRow" style="display:none">
+    <button class="btn-nav" id="prevBtn" onclick="navigate(-1)">&#8592; 上一题</button>
+    <button class="btn-nav" id="nextBtn" onclick="navigate(1)">下一题 &#8594;</button>
+  </div>
+</div>
+
+<script>
+const challenges = [
+  // ===== 变量定义 =====
+  {
+    category: "变量定义",
+    title: "声明变量",
+    difficulty: "easy",
+    desc: "请使用 <code>let</code> 声明一个变量 <code>name</code>，赋值为字符串 <code>'JavaScript'</code>，然后使用 <code>console.log</code> 输出它。",
+    hint: "let 变量名 = 值; console.log(变量名);",
+    validate(code, output) {
+      return code.includes('let') && code.includes('name') && output.trim() === 'JavaScript';
+    },
+    points: 10
+  },
+  {
+    category: "变量定义",
+    title: "常量声明",
+    difficulty: "easy",
+    desc: "请使用 <code>const</code> 声明一个常量 <code>PI</code>，赋值为 <code>3.14159</code>，然后输出它。",
+    hint: "const 声明的变量不能被重新赋值。",
+    validate(code, output) {
+      return code.includes('const') && code.includes('PI') && output.trim() === '3.14159';
+    },
+    points: 10
+  },
+  {
+    category: "变量定义",
+    title: "变量交换",
+    difficulty: "medium",
+    desc: "已有变量 <code>a = 5</code> 和 <code>b = 10</code>，请交换它们的值，使 a 变为 10，b 变为 5，然后输出 <code>a</code> 和 <code>b</code>（用空格隔开）。",
+    hint: "可以使用第三个临时变量 temp 来辅助交换：let temp = a; a = b; b = temp;",
+    validate(code, output) {
+      return output.trim() === '10 5';
+    },
+    points: 15
+  },
+  {
+    category: "变量定义",
+    title: "var 与 let 的区别",
+    difficulty: "medium",
+    desc: "在 <code>if (true) { }</code> 代码块内用 <code>var</code> 声明变量 <code>x = 1</code>，在代码块外输出 <code>x</code>。体会 var 的函数作用域特性。",
+    hint: "var 声明的变量不受块级作用域限制，在代码块外仍然可以访问。",
+    validate(code, output) {
+      return code.includes('var') && code.includes('x') && output.trim() === '1';
+    },
+    points: 15
+  },
+
+  // ===== 变量类型 =====
+  {
+    category: "变量类型",
+    title: "typeof 判断类型",
+    difficulty: "easy",
+    desc: "请分别用 <code>typeof</code> 判断 <code>42</code>、<code>'hello'</code>、<code>true</code> 的类型，依次输出三个类型结果（每行一个）。",
+    hint: "typeof 42 → 'number'，typeof 'hello' → 'string'，typeof true → 'boolean'",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 3 && lines[0] === 'number' && lines[1] === 'string' && lines[2] === 'boolean';
+    },
+    points: 10
+  },
+  {
+    category: "变量类型",
+    title: "undefined 与 null",
+    difficulty: "medium",
+    desc: "声明一个变量 <code>u</code> 不赋值，再声明 <code>n</code> 赋值为 <code>null</code>。分别输出 <code>typeof u</code> 和 <code>typeof n</code>（每行一个），体会两者的区别。",
+    hint: "typeof undefined → 'undefined'，typeof null → 'object'（这是 JS 的历史 bug）",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === 'undefined' && lines[1] === 'object';
+    },
+    points: 15
+  },
+  {
+    category: "变量类型",
+    title: "类型转换",
+    difficulty: "medium",
+    desc: "将字符串 <code>'123'</code> 转换为数字类型并加 <code>1</code>，输出结果。再尝试 <code>Number('abc')</code> 的结果，也输出它（每行一个）。",
+    hint: "Number('123') → 123，Number('abc') → NaN",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === '124' && lines[1] === 'NaN';
+    },
+    points: 15
+  },
+  {
+    category: "变量类型",
+    title: "隐式类型转换",
+    difficulty: "hard",
+    desc: "请输出表达式 <code>'5' + 3</code> 和 <code>'5' - 3</code> 的结果（每行一个），并思考为什么不同。",
+    hint: "+ 遇到字符串会拼接：'5'+3='53'；- 会转为数字：'5'-3=2",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === '53' && lines[1] === '2';
+    },
+    points: 20
+  },
+
+  // ===== 表达式 =====
+  {
+    category: "表达式",
+    title: "算术运算",
+    difficulty: "easy",
+    desc: "计算 <code>17 % 5</code>（取余）和 <code>2 ** 4</code>（幂运算）的结果，依次输出（每行一个）。",
+    hint: "% 是取余运算符，** 是幂运算符。17 % 5 = 2，2 ** 4 = 16",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === '2' && lines[1] === '16';
+    },
+    points: 10
+  },
+  {
+    category: "表达式",
+    title: "比较运算符",
+    difficulty: "easy",
+    desc: "分别输出 <code>5 == '5'</code> 和 <code>5 === '5'</code> 的结果（每行一个），体会 <code>==</code> 和 <code>===</code> 的区别。",
+    hint: "== 会做类型转换再比较，=== 不会。5=='5' → true，5==='5' → false",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === 'true' && lines[1] === 'false';
+    },
+    points: 10
+  },
+  {
+    category: "表达式",
+    title: "逻辑运算符",
+    difficulty: "medium",
+    desc: "已知 <code>a = true, b = false</code>，请依次输出 <code>a && b</code>、<code>a || b</code>、<code>!a</code> 的结果（每行一个）。",
+    hint: "&& 与运算，|| 或运算，! 取反。true&&false → false，true||false → true，!true → false",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 3 && lines[0] === 'false' && lines[1] === 'true' && lines[2] === 'false';
+    },
+    points: 15
+  },
+  {
+    category: "表达式",
+    title: "三元表达式",
+    difficulty: "medium",
+    desc: "声明 <code>age = 20</code>，用三元运算符判断：如果 age >= 18 输出 <code>'成年'</code>，否则输出 <code>'未成年'</code>。将结果输出。",
+    hint: "条件 ? 值1 : 值2 → age >= 18 ? '成年' : '未成年'",
+    validate(code, output) {
+      return output.trim() === '成年';
+    },
+    points: 15
+  },
+  {
+    category: "表达式",
+    title: "短路求值",
+    difficulty: "hard",
+    desc: "声明 <code>name = ''</code>（空字符串），利用短路求值输出 <code>name || '匿名用户'</code> 的结果。再声明 <code>count = 0</code>，输出 <code>count || '无数据'</code>，思考为什么不是 0。",
+    hint: "|| 返回第一个真值。'' 和 0 都是 falsy 值，所以都会返回右边的值。",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === '匿名用户' && lines[1] === '无数据';
+    },
+    points: 20
+  },
+
+  // ===== 流程控制 =====
+  {
+    category: "流程控制",
+    title: "if-else 判断",
+    difficulty: "easy",
+    desc: "声明 <code>score = 85</code>，用 if-else 判断：>=90 输出 <code>'优秀'</code>，>=60 输出 <code>'及格'</code>，否则输出 <code>'不及格'</code>。",
+    hint: "if (score >= 90) {} else if (score >= 60) {} else {}",
+    validate(code, output) {
+      return output.trim() === '及格';
+    },
+    points: 10
+  },
+  {
+    category: "流程控制",
+    title: "for 循环求和",
+    difficulty: "easy",
+    desc: "用 for 循环计算 <code>1 + 2 + 3 + ... + 100</code> 的和，输出结果。",
+    hint: "let sum = 0; for (let i = 1; i <= 100; i++) { sum += i; }",
+    validate(code, output) {
+      return output.trim() === '5050';
+    },
+    points: 10
+  },
+  {
+    category: "流程控制",
+    title: "while 循环猜数",
+    difficulty: "medium",
+    desc: "用 while 循环模拟猜数：目标数为 <code>7</code>，从 <code>guess = 1</code> 开始每次加 1，输出每次猜测的值，直到猜中为止（每行一个）。",
+    hint: "let guess = 1; while (guess !== 7) { console.log(guess); guess++; } console.log(guess);",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length === 7 && lines[6] === '7';
+    },
+    points: 15
+  },
+  {
+    category: "流程控制",
+    title: "switch 语句",
+    difficulty: "medium",
+    desc: "声明 <code>day = 3</code>，用 switch 语句输出对应的星期：1→'星期一'，2→'星期二'，3→'星期三'，其他→'其他'。",
+    hint: "switch (day) { case 1: ... break; case 2: ... break; case 3: ... break; default: ... }",
+    validate(code, output) {
+      return output.trim() === '星期三';
+    },
+    points: 15
+  },
+  {
+    category: "流程控制",
+    title: "嵌套循环乘法表",
+    difficulty: "hard",
+    desc: "用嵌套 for 循环输出九九乘法表的前 3 行，格式如 <code>1x1=1</code>，每项用空格隔开，每行一个换行。",
+    hint: "外层循环 i 从 1 到 3，内层循环 j 从 1 到 i，拼接 i+'x'+j+'='+(i*j)",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length === 3 &&
+             lines[0] === '1x1=1' &&
+             lines[1] === '1x2=2 2x2=4' &&
+             lines[2] === '1x3=3 2x3=6 3x3=9';
+    },
+    points: 25
+  },
+
+  // ===== 函数 =====
+  {
+    category: "函数",
+    title: "函数声明",
+    difficulty: "easy",
+    desc: "声明一个函数 <code>greet</code>，接收参数 <code>name</code>，返回 <code>'你好, ' + name</code>。调用 <code>greet('小明')</code> 并输出结果。",
+    hint: "function greet(name) { return '你好, ' + name; }",
+    validate(code, output) {
+      return output.trim() === '你好, 小明';
+    },
+    points: 10
+  },
+  {
+    category: "函数",
+    title: "箭头函数",
+    difficulty: "easy",
+    desc: "用箭头函数创建 <code>double</code>，接收一个数并返回它的两倍。调用 <code>double(21)</code> 并输出结果。",
+    hint: "const double = (n) => n * 2;",
+    validate(code, output) {
+      return code.includes('=>') && output.trim() === '42';
+    },
+    points: 10
+  },
+  {
+    category: "函数",
+    title: "默认参数",
+    difficulty: "medium",
+    desc: "创建函数 <code>power</code>，接收 <code>base</code> 和 <code>exp = 2</code>（默认值为2），返回 base 的 exp 次方。输出 <code>power(3)</code> 和 <code>power(2, 3)</code> 的结果（每行一个）。",
+    hint: "function power(base, exp = 2) { return base ** exp; }",
+    validate(code, output) {
+      const lines = output.trim().split('\n').map(l => l.trim());
+      return lines.length >= 2 && lines[0] === '9' && lines[1] === '8';
+    },
+    points: 15
+  },
+  {
+    category: "函数",
+    title: "递归求阶乘",
+    difficulty: "hard",
+    desc: "用递归函数实现阶乘 <code>factorial(n)</code>，输出 <code>factorial(6)</code> 的结果。",
+    hint: "if (n <= 1) return 1; return n * factorial(n - 1);",
+    validate(code, output) {
+      return output.trim() === '720';
+    },
+    points: 25
+  },
+  {
+    category: "函数",
+    title: "高阶函数",
+    difficulty: "hard",
+    desc: "给定数组 <code>nums = [1,2,3,4,5]</code>，使用 <code>filter</code> 过滤出偶数，再用 <code>map</code> 将每个偶数平方，最后输出结果数组。",
+    hint: "nums.filter(n => n % 2 === 0).map(n => n ** 2) → [4, 16]",
+    validate(code, output) {
+      return output.trim().replace(/\s/g, '') === '4,16';
+    },
+    points: 25
+  }
+];
+
+// State
+let currentCategory = "all";
+let currentIndex = 0;
+let completed = new Set();
+let score = 0;
+
+const categories = ["all", ...new Set(challenges.map(c => c.category))];
+const categoryIcons = { "all": "📋", "变量定义": "📝", "变量类型": "🏷️", "表达式": "⚙️", "流程控制": "🔀", "函数": "🔧" };
+
+function getFiltered() {
+  return currentCategory === "all" ? challenges : challenges.filter(c => c.category === currentCategory);
+}
+
+function init() {
+  document.getElementById('totalCount').textContent = challenges.length;
+  renderTabs();
+  renderChallenge();
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('categoryTabs');
+  tabs.innerHTML = categories.map(cat => {
+    const icon = categoryIcons[cat] || '📌';
+    const label = cat === 'all' ? '全部' : cat;
+    const active = cat === currentCategory ? 'active' : '';
+    return `<div class="tab ${active}" onclick="switchCategory('${cat}')">${icon} ${label}</div>`;
+  }).join('');
+}
+
+function switchCategory(cat) {
+  currentCategory = cat;
+  currentIndex = 0;
+  renderTabs();
+  renderChallenge();
+}
+
+function renderChallenge() {
+  const list = getFiltered();
+  const area = document.getElementById('challengeArea');
+  const navRow = document.getElementById('navRow');
+
+  if (list.length === 0) {
+    area.innerHTML = '<div class="welcome"><p>该分类暂无题目</p></div>';
+    navRow.style.display = 'none';
+    return;
+  }
+
+  if (currentIndex >= list.length) currentIndex = list.length - 1;
+  if (currentIndex < 0) currentIndex = 0;
+
+  const ch = list[currentIndex];
+  const chIndex = challenges.indexOf(ch);
+  const isCompleted = completed.has(chIndex);
+  const diffClass = ch.difficulty === 'easy' ? 'diff-easy' : ch.difficulty === 'medium' ? 'diff-medium' : 'diff-hard';
+  const diffLabel = ch.difficulty === 'easy' ? '简单' : ch.difficulty === 'medium' ? '中等' : '困难';
+
+  area.innerHTML = `
+    <div class="challenge ${isCompleted ? 'completed' : ''}">
+      <div class="challenge-header">
+        <span class="challenge-title">${currentIndex + 1}. ${ch.title}</span>
+        <span class="difficulty ${diffClass}">${diffLabel} · ${ch.points}分</span>
+      </div>
+      <div class="challenge-desc">${ch.desc}</div>
+      <button class="hint-btn" onclick="toggleHint(this)">💡 查看提示</button>
+      <div class="hint-text">${ch.hint}</div>
+      <textarea class="code-area" id="codeInput" placeholder="// 在此输入你的代码..." spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn btn-run" onclick="runCode()">▶ 运行</button>
+        <button class="btn btn-check" onclick="checkCode()">✓ 提交验证</button>
+        <button class="btn btn-reset" onclick="resetCode()">↺ 重置</button>
+      </div>
+      <div class="output" id="outputArea">
+        <div class="output-label">输出结果：</div>
+        <div class="output-content" id="outputContent"></div>
+      </div>
+      <div class="result" id="resultArea"></div>
+    </div>
+  `;
+
+  navRow.style.display = 'flex';
+  document.getElementById('prevBtn').disabled = currentIndex === 0;
+  document.getElementById('nextBtn').disabled = currentIndex === list.length - 1;
+
+  updateScoreboard();
+}
+
+function toggleHint(btn) {
+  const hint = btn.nextElementSibling;
+  hint.classList.toggle('show');
+  btn.textContent = hint.classList.contains('show') ? '💡 隐藏提示' : '💡 查看提示';
+}
+
+function runCode() {
+  const code = document.getElementById('codeInput').value;
+  const outputArea = document.getElementById('outputArea');
+  const outputContent = document.getElementById('outputContent');
+  const resultArea = document.getElementById('resultArea');
+  resultArea.className = 'result';
+  resultArea.style.display = 'none';
+
+  let output = '';
+  const fakeConsole = {
+    log: (...args) => { output += args.map(a => a === undefined ? 'undefined' : a === null ? 'null' : String(a)).join(' ') + '\n'; }
+  };
+
+  try {
+    const fn = new Function('console', code);
+    fn(fakeConsole);
+    outputContent.textContent = output.trimEnd();
+    outputArea.classList.add('show');
+  } catch (e) {
+    outputContent.textContent = '❌ 错误: ' + e.message;
+    outputArea.classList.add('show');
+  }
+}
+
+function checkCode() {
+  const code = document.getElementById('codeInput').value;
+  const list = getFiltered();
+  const ch = list[currentIndex];
+  const chIndex = challenges.indexOf(ch);
+  const resultArea = document.getElementById('resultArea');
+
+  let output = '';
+  const fakeConsole = {
+    log: (...args) => { output += args.map(a => a === undefined ? 'undefined' : a === null ? 'null' : String(a)).join(' ') + '\n'; }
+  };
+
+  try {
+    const fn = new Function('console', code);
+    fn(fakeConsole);
+
+    if (ch.validate(code, output)) {
+      if (!completed.has(chIndex)) {
+        completed.add(chIndex);
+        score += ch.points;
+      }
+      resultArea.innerHTML = `<span class="result-icon">🎉</span> 正确！+${ch.points}分`;
+      resultArea.className = 'result success show';
+    } else {
+      resultArea.innerHTML = '<span class="result-icon">❌</span> 结果不正确，请检查代码后重试。';
+      resultArea.className = 'result fail show';
+    }
+  } catch (e) {
+    resultArea.innerHTML = `<span class="result-icon">❌</span> 代码出错: ${e.message}`;
+    resultArea.className = 'result fail show';
+  }
+
+  updateScoreboard();
+}
+
+function resetCode() {
+  document.getElementById('codeInput').value = '';
+  document.getElementById('outputArea').classList.remove('show');
+  const resultArea = document.getElementById('resultArea');
+  resultArea.className = 'result';
+  resultArea.style.display = 'none';
+}
+
+function navigate(dir) {
+  currentIndex += dir;
+  renderChallenge();
+}
+
+function updateScoreboard() {
+  document.getElementById('completedCount').textContent = completed.size;
+  document.getElementById('scoreValue').textContent = score;
+  const pct = challenges.length > 0 ? (completed.size / challenges.length * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+init();
+</script>
+</body>
+</html>
